@@ -1,33 +1,62 @@
 import combat.CombatManager;
-import entities.Enemy;
+import decorators.ArmoredDecorator;
+import entities.CombatantEntity;
 import entities.Player;
+import entities.enemies.Enemy;
 import factories.EnemyFactory;
 import utils.Health;
+import entities.enemies.EnemyType;
+
 
 public class Main {
 
-    EnemyFactory enemyFactory;
-    Player player;
+    private final EnemyFactory enemyFactory;
+    private final Player player;
+    private EnemyType enemy;
 
-    CombatManager combatManager = new CombatManager();
+    private CombatManager combatManager;
 
     public Main() {
+
+        // create factory
         enemyFactory = new EnemyFactory();
-        Enemy newEnemy = enemyFactory.createDefaultEnemy("orc", 5);
-        player = new Player("Hero", 1, new Health(20), 3, 2);
 
-        System.out.println("Player: " + player.getName() + ", Level: " + player.getLevel() + ", Health: " + player.getCurrentHealth() + "/" + player.getMaxHealth() + ", Attack: " + player.getEffectiveAttack() + ", Defense: " + player.getEffectiveDefense());
-        System.out.println("Enemy: " + newEnemy.getName() + ", Level: " + newEnemy.getLevel() + ", Health: " + newEnemy.getCurrentHealth() + "/" + newEnemy.getMaxHealth() + ", Attack: " + newEnemy.getEffectiveAttack() + ", Defense: " + newEnemy.getEffectiveDefense());
+        // create player
+        player = new Player(
+            "Hero", 
+            1, 
+            new Health(20), 
+            4, 
+            1
+        );
 
-        combatManager.setPlayer(player);
-        combatManager.setEnemy(newEnemy);
+        // create enemy
+        EnemyType newEnemy = 
+            enemyFactory.createDefaultEnemy("goblin", 1);
+        
+        // apply armor decorator to the enemy
+        newEnemy = new ArmoredDecorator(newEnemy);
 
+        // store enemy in the instance variable
+        enemy = newEnemy;
+
+        // create combat manager
+        combatManager = new CombatManager(player, enemy);
+    }
+
+    public void run() {
+        combatManager.startCombat();
+
+        enemy = enemyFactory.createDefaultEnemy("wolf", 1);
+
+        combatManager = new CombatManager(player, enemy);
+        combatManager.startCombat();
     }
 
     public static void main(String[] args) {
         Main main = new Main();
 
-        main.combatManager.startCombat();
+        main.run();
     }
 
 }

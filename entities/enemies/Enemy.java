@@ -1,11 +1,18 @@
-package entities;
+package entities.enemies;
 
+import java.util.Set;
+
+import entities.CombatantEntity;
 import utils.Health;
+import world.EnemyCategory;
+import world.Faction;
 
-public abstract class Enemy extends CombatantEntity {
+public abstract class Enemy extends CombatantEntity implements EnemyType {
     
-    private int goldReward;
-    private int experienceReward;
+    private final int goldReward;
+    private final int experienceReward;
+    private final Set<EnemyCategory> categories;
+    private final Faction faction;
 
     public Enemy(
         String name, 
@@ -14,7 +21,9 @@ public abstract class Enemy extends CombatantEntity {
         int attack, 
         int defense,
         int goldReward,
-        int experienceReward
+        int experienceReward,
+        Set<EnemyCategory> categories,
+        Faction faction
     ) {
         super(name, level, health, attack, defense);
 
@@ -26,6 +35,8 @@ public abstract class Enemy extends CombatantEntity {
         }
         this.goldReward = goldReward;
         this.experienceReward = experienceReward;
+        this.categories = categories;
+        this.faction = faction;
     }
 
     public int getGoldReward() {
@@ -34,5 +45,13 @@ public abstract class Enemy extends CombatantEntity {
 
     public int getExperienceReward() {
         return experienceReward;
+    }
+
+    public Set<EnemyCategory> getCategories() {
+        return categories;
+    }
+
+    public Faction getFaction() {
+        return faction;
     }
 }

@@ -1,4 +1,6 @@
-package entities;
+package entities.npcs;
+
+import entities.Entity;
 
 public class Merchant extends Entity {
 

@@ -1,5 +1,7 @@
 package entities;
 
+import entities.interfaces.Defender;
+
 public class CombatDummy extends Entity implements Defender {
 
     private int health;

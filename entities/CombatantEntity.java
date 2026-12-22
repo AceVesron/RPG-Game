@@ -1,5 +1,7 @@
 package entities;
 
+import combat.DamageResult;
+import entities.interfaces.Combatant;
 import utils.Health;
 
 public abstract class CombatantEntity extends Entity implements Combatant {
@@ -44,21 +46,33 @@ public abstract class CombatantEntity extends Entity implements Combatant {
     }
 
     @Override
-    public void takeDamage(int damage) {
+    public DamageResult takeDamage(int damage) {
         if (damage < 0) {
             throw new IllegalArgumentException("Damage must be a positive integer");
         }
+
+        int preDamageHealth = getCurrentHealth();
+
+        damage -= getEffectiveDefense();
+        if (damage < 0) {
+            damage = 0;
+        }
+
         health.takeDamage(damage);
+
+        int actualDamage = preDamageHealth - damage;
+
+        return new DamageResult(damage, actualDamage, getCurrentHealth(), !isAlive());
     }
 
     @Override
-    public void attack(Combatant target) {
+    public DamageResult attack(Combatant target) {
         if (target == null) {
             throw new IllegalArgumentException("Target cannot be null");
         }
         int damage = getEffectiveAttack();
 
-        target.takeDamage(damage);
+        return target.takeDamage(damage);
     }
     
 }
