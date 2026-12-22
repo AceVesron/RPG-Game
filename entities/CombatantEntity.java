@@ -60,7 +60,7 @@ public abstract class CombatantEntity extends Entity implements Combatant {
 
         health.takeDamage(damage);
 
-        int actualDamage = preDamageHealth - damage;
+        int actualDamage = preDamageHealth - getCurrentHealth();
 
         return new DamageResult(damage, actualDamage, getCurrentHealth(), !isAlive());
     }
@@ -74,5 +74,14 @@ public abstract class CombatantEntity extends Entity implements Combatant {
 
         return target.takeDamage(damage);
     }
+
+    public void heal(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Healing amount must be a positive integer");
+        }
+        health.heal(amount);
+    }
+    
+
     
 }

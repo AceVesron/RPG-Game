@@ -1,4 +1,6 @@
+import combat.CombatLogger;
 import combat.CombatManager;
+import combat.ConsoleCombatLogger;
 import decorators.ArmoredDecorator;
 import entities.Player;
 import factories.EnemyFactory;
@@ -13,6 +15,7 @@ public class Main {
     private EnemyType enemy;
 
     private CombatManager combatManager;
+    private final CombatLogger logger;
 
     public Main() {
 
@@ -38,16 +41,21 @@ public class Main {
         // store enemy in the instance variable
         enemy = newEnemy;
 
+        // create combat logger
+        logger = new ConsoleCombatLogger();
         // create combat manager
-        combatManager = new CombatManager(player, enemy);
+        combatManager = new CombatManager(player, enemy, logger);
     }
 
     public void run() {
         combatManager.startCombat();
+        System.out.println("Player health after first combat: " + player.getCurrentHealth());
+        player.heal(5);
+        System.out.println("Player health after healing: " + player.getCurrentHealth());
 
         enemy = enemyFactory.createDefaultEnemy("wolf", 1);
 
-        combatManager = new CombatManager(player, enemy);
+        combatManager = new CombatManager(player, enemy, logger);
         combatManager.startCombat();
     }
 

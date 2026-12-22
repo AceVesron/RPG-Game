@@ -4,77 +4,79 @@ import entities.interfaces.Combatant;
 
 public class CombatManager {
 
-    private final Combatant player;
-    private final Combatant enemy;
+    private final Combatant first;
+    private final Combatant second;
+    private final CombatLogger logger;
 
-    public CombatManager(Combatant player, Combatant enemy) {
-        if (player == null || enemy == null) {
-            throw new IllegalArgumentException("Player and enemy cannot be null");
+    public CombatManager(
+        Combatant first, 
+        Combatant second,
+        CombatLogger logger
+    ) {
+        if (first == null || second == null) {
+            throw new IllegalArgumentException("Combatants cannot be null");
         }
-        this.player = player;
-        this.enemy = enemy;
+
+        if (logger == null) {
+            throw new IllegalArgumentException("Logger cannot be null");
+        }
+
+        if (first == second) {
+            throw new IllegalArgumentException("A combatant cannot fight itself");
+        }
+
+        this.first = first;
+        this.second = second;
+        this.logger = logger;
     }
 
-    public void startCombat() {
+    public CombatResult startCombat() {
 
-        int turnCounter = 1;
+        int turnCounter = 0;
 
-        System.out.println(
-            "Combat started between " + 
-            player.getName() + " and " + enemy.getName()
-        );
-        
-        while (player.isAlive() && enemy.isAlive()) {
-            
-            System.out.println("\nTurn " + turnCounter);
-            displayCombatStatus();
+        logger.combatStarted(first, second);
 
-            DamageResult playerDamageResult = player.attack(enemy);
-
-            System.out.println(
-                player.getName() + " attacks " + enemy.getName()
-            );
-
-            if (!enemy.isAlive()) {
-                System.out.println("\n" + enemy.getName() + " has been defeated!\n");
-                break;
-            }
-
-            DamageResult enemyDamageResult = enemy.attack(player);
-
-            System.out.println(
-                enemy.getName() + " attacks " + player.getName()
-            );
-
-            if (!player.isAlive()) {
-                System.out.println("\n" + player.getName() + " has been defeated!\n");
-                break;
-            }
+        while (first.isAlive() && second.isAlive()) {
 
             turnCounter++;
+            logger.turnStarted(turnCounter);
+
+            DamageResult firstAttack = first.attack(second);
+            logger.attackPerformed(first, second, firstAttack);
+
+            if (!second.isAlive()) {
+                break;
+            }
+
+            DamageResult secondAttack = second.attack(first);
+            logger.attackPerformed(second, first, secondAttack);
         }
 
-        displayCombatStatus();
-        System.out.println("\n -- Combat ended -- \n");
+        CombatResult result;
 
-        if (!player.isAlive()) {
-            System.out.println(player.getName() + " has been defeated!");
+        if (!first.isAlive() && !second.isAlive()) {
+            result = new CombatResult(
+                CombatOutcome.DRAW, null, null, turnCounter
+            );
+        } else if (first.isAlive()) {
+            result = new CombatResult(
+                CombatOutcome.FIRST_COMBATANT_WON,
+                first,
+                second,
+                turnCounter
+            );
+        } else {
+            result = new CombatResult(
+                CombatOutcome.SECOND_COMBATANT_WON,
+                second,
+                first,
+                turnCounter
+            );
         }
-        if (!enemy.isAlive()) {
-            System.out.println(enemy.getName() + " has been defeated!");
-        }
-    }
 
-    public void displayCombatStatus() {
-        System.out.println(
-            player.getName() + " Health: " + 
-            player.getCurrentHealth() + "/" + player.getMaxHealth()
-        );
+        logger.combatEnded(result);
 
-        System.out.println(
-            enemy.getName() + " Health: " + 
-            enemy.getCurrentHealth() + "/" + enemy.getMaxHealth()
-        );
+        return result;
     }
     
 }

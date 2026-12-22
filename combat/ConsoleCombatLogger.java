@@ -7,9 +7,8 @@ public class ConsoleCombatLogger implements CombatLogger {
     @Override
     public void combatStarted(Combatant first, Combatant second) {
         System.out.println(
-            "Combat started between " +
-            first.getName() + " and " + second.getName()
-        );
+                "\nCombat started between " +
+                        first.getName() + " and " + second.getName());
     }
 
     @Override
@@ -19,19 +18,16 @@ public class ConsoleCombatLogger implements CombatLogger {
 
     @Override
     public void attackPerformed(
-        Combatant attacker, 
-        Combatant target, 
-        DamageResult result
-    ) {
+            Combatant attacker,
+            Combatant target,
+            DamageResult result) {
         System.out.println(
-            attacker.getName() + " attacks " + target.getName() +
-            " for " + result.getActualDamage() + " damage."
-        );
+                attacker.getName() + " attacks " + target.getName() +
+                        " for " + result.getActualDamage() + " damage.");
 
         System.out.println(
-            target.getName() + " has " +
-            result.getRemainingHealth() + " health remaining."
-        );
+                target.getName() + " has " +
+                        result.getRemainingHealth() + " health remaining.");
 
         if (result.isTargetDefeated()) {
             System.out.println(target.getName() + " has been defeated!");
@@ -40,8 +36,22 @@ public class ConsoleCombatLogger implements CombatLogger {
 
     @Override
     public void combatEnded(CombatResult result) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'combatEnded'");
+        System.out.println("\nCombat ended!");
+
+        switch (result.getOutcome()) {
+            case FIRST_COMBATANT_WON:
+            case SECOND_COMBATANT_WON:
+                System.out.println(
+                        result.getWinner().getName() + " wins!");
+                break;
+
+            case DRAW:
+                System.out.println("The combat ended in a draw!");
+                break;
+        }
+
+        System.out.println(
+                "Total turns: " + result.getTotalTurns());
     }
-    
+
 }
