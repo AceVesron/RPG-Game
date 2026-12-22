@@ -1,8 +1,6 @@
 import combat.CombatManager;
 import decorators.ArmoredDecorator;
-import entities.CombatantEntity;
 import entities.Player;
-import entities.enemies.Enemy;
 import factories.EnemyFactory;
 import utils.Health;
 import entities.enemies.EnemyType;
