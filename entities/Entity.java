@@ -5,6 +5,12 @@ public abstract class Entity {
     private int level;
 
     public Entity(String name, int level) {
+        if (name == null || name.isEmpty()) {
+            throw new IllegalArgumentException("Name cannot be null or empty");
+        }
+        if (level < 1) {
+            throw new IllegalArgumentException("Level must be at least 1");
+        }
         this.name = name;
         this.level = level;
     }

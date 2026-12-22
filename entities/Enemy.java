@@ -1,33 +1,38 @@
 package entities;
 
-import equipment.Equipment;
-import equipment.Inventory;
-import equipment.Weapon;
+import utils.Health;
 
 public abstract class Enemy extends CombatantEntity {
     
-    private int gold;
-    private Weapon currentWeapon;
-    private Equipment currentEquipment;
-    private Inventory inventory;
+    private int goldReward;
+    private int experienceReward;
 
-    public Enemy(String name, int level, int health, int attack, int defense) {
+    public Enemy(
+        String name, 
+        int level, 
+        Health health, 
+        int attack, 
+        int defense,
+        int goldReward,
+        int experienceReward
+    ) {
         super(name, level, health, attack, defense);
+
+        if (goldReward < 0) {
+            throw new IllegalArgumentException("Gold reward cannot be negative");
+        }
+        if (experienceReward < 0) {
+            throw new IllegalArgumentException("Experience reward cannot be negative");
+        }
+        this.goldReward = goldReward;
+        this.experienceReward = experienceReward;
     }
 
-    public int getGold() {
-        return gold;
+    public int getGoldReward() {
+        return goldReward;
     }
 
-    public Weapon getCurrentWeapon() {
-        return currentWeapon;
-    }
-
-    public Equipment getCurrentEquipment() {
-        return currentEquipment;
-    }
-
-    public Inventory getInventory() {
-        return inventory;
+    public int getExperienceReward() {
+        return experienceReward;
     }
 }

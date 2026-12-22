@@ -3,6 +3,7 @@ package entities;
 import equipment.Equipment;
 import equipment.Inventory;
 import equipment.Weapon;
+import utils.Health;
 
 public class Player extends CombatantEntity {
 
@@ -15,7 +16,13 @@ public class Player extends CombatantEntity {
 
     private static final int BASE_EXPERIENCE_REQUIRED = 5;
     
-    public Player(String name, int level, int health, int attack, int defense) {
+    public Player(
+        String name, 
+        int level, 
+        Health health, 
+        int attack, 
+        int defense
+    ) {
         super(name, level, health, attack, defense);
 
         this.expToNextLevel = getNextLevelExperienceRequirement();
@@ -40,7 +47,9 @@ public class Player extends CombatantEntity {
     }
 
     public void gainExperience(int amount) {
-        if (amount <= 0) return;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Experience amount must be a positive integer");
+        }
 
         experience += amount;
 
@@ -57,32 +66,47 @@ public class Player extends CombatantEntity {
     }
 
     public void equipWeapon(Weapon newWeapon) {
+        if (newWeapon == null) {
+            throw new IllegalArgumentException("Weapon cannot be null");
+        }
         currentWeapon = newWeapon;
     }
 
     public void equipEquipment(Equipment newEquipment) {
+        if (newEquipment == null) {
+            throw new IllegalArgumentException("Equipment cannot be null");
+        }
         currentEquipment = newEquipment;
     }
 
     public void addWeapon(Weapon newWeapon) {
+        if (newWeapon == null) {
+            throw new IllegalArgumentException("Weapon cannot be null");
+        }
         inventory.addWeapon(newWeapon);
     }
 
     public void addEquipment(Equipment newEquipment) {
+        if (newEquipment == null) {
+            throw new IllegalArgumentException("Equipment cannot be null");
+        }
         inventory.addEquipment(newEquipment);
     }
 
     public void earnGold(int amount) {
         if (amount <= 0) {
-            return;
+            throw new IllegalArgumentException("Gold amount must be a positive integer");
         }
 
         gold += amount;
     }
 
     public boolean spendGold(int amount) {
-        if (amount <= 0 || gold < amount) {
-            return false;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Gold amount must be a positive integer");
+        }
+        if (gold < amount) {
+            return false; // Not enough gold to spend
         }
 
         gold -= amount;
